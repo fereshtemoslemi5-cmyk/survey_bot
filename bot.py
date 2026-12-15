@@ -50,6 +50,11 @@ def send_welcome(message):
     bot.register_next_step_handler(message, get_name)
 
 def get_name(message):
+    if message.text.startswith('/'):
+        bot.reply_to(message, "لطفاً اسم خودتون رو وارد کنید (نه دستور):")
+        bot.register_next_step_handler(message, get_name)
+        return
+    
     user_answers[message.from_user.id]['name'] = message.text
     
     markup = InlineKeyboardMarkup(row_width=5)
@@ -95,16 +100,14 @@ def show_results(message):
         bot.reply_to(message, "هنوز هیچ نظری ثبت نشده.")
         return
 
-    # محاسبه میانگین امتیاز
     ratings = [int(item['rating']) for item in data]
     avg_rating = sum(ratings) / len(ratings)
 
-    # ساختن متن نتایج
     result_text = f"📊 نتایج نظرسنجی:\n\n"
     result_text += f"تعداد کل نظرات: {len(data)}\n"
     result_text += f"میانگین امتیاز: {avg_rating:.1f} از ۵\n\n"
     result_text += "آخرین نظرات:\n"
-    for item in data[-5:]:  # ۵ نظر آخر
+    for item in data[-5:]:
         result_text += f"- {item['name']}: {item['rating']} ⭐ - {item['feedback']}\n"
 
     bot.reply_to(message, result_text)
